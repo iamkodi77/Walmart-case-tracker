@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CaseTrack</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app">
+
+    <!-- ================= Header ================= -->
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-mark">CT</span>
+        <div>
+          <h1>CaseTrack</h1>
+          <p id="caseCount" class="case-count">0 cases</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="btnNew" class="btn btn-primary" title="Add a new case">+ New</button>
+        <button id="btnExport" class="btn btn-ghost" title="Export all cases as JSON">Export</button>
+        <button id="btnImport" class="btn btn-ghost" title="Import cases from a JSON file">Import</button>
+        <input type="file" id="fileImport" accept="application/json,.json" hidden>
+      </div>
+    </header>
+
+    <!-- ================= List view ================= -->
+    <section id="viewList" class="view">
+      <div class="search-row">
+        <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg>
+        <input id="searchInput" type="search" placeholder="Search all fields…" autocomplete="off" spellcheck="false">
+        <button id="btnClearSearch" class="icon-btn" title="Clear search" aria-label="Clear search" hidden>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div id="statusFilters" class="status-filters"></div>
+      <div id="tagFilters" class="tag-filters"></div>
+
+      <div id="caseList" class="case-list"></div>
+
+      <div id="emptyState" class="empty-state" hidden>
+        <p class="empty-title">No cases yet</p>
+        <p class="empty-sub">Add your first support case to start tracking.</p>
+        <button id="btnEmptyNew" class="btn btn-primary">+ Add a case</button>
+      </div>
+
+      <div id="noResults" class="empty-state" hidden>
+        <p class="empty-title">No matches</p>
+        <p class="empty-sub">Try a different search or clear the filters.</p>
+        <button id="btnClearFilters" class="btn btn-ghost">Clear filters</button>
+      </div>
+    </section>
+
+    <!-- ================= Form view (new / edit) ================= -->
+    <section id="viewForm" class="view" hidden>
+      <div class="view-head">
+        <button id="btnFormBack" class="icon-btn" title="Back" aria-label="Back">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <h2 id="formTitle">New Case</h2>
+      </div>
+
+      <form id="caseForm" class="case-form" novalidate>
+        <div class="scroll-area form-fields">
+        <label class="field">
+          <span>Case Number</span>
+          <input id="fCaseNumber" type="text" placeholder="e.g. 00012345 — auto-generated if blank" autocomplete="off">
+        </label>
+
+        <label class="field">
+          <span>Status</span>
+          <select id="fStatus">
+            <option>Open</option>
+            <option>In Progress</option>
+            <option>Resolved</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span>Issue Description</span>
+          <textarea id="fIssue" rows="3" placeholder="Describe the issue…"></textarea>
+        </label>
+
+        <div id="similarBox" class="similar-box" hidden>
+          <p class="similar-title">Similar past cases</p>
+          <div id="similarList"></div>
+        </div>
+
+        <label class="field">
+          <span>External Article</span>
+          <input id="fExternal" type="text" placeholder="KB article title or URL" autocomplete="off">
+        </label>
+
+        <label class="field">
+          <span>Internal Article</span>
+          <input id="fInternal" type="text" placeholder="Internal doc title or URL" autocomplete="off">
+        </label>
+
+        <label class="field">
+          <span>Final Resolution</span>
+          <textarea id="fResolution" rows="2" placeholder="How was it resolved?"></textarea>
+        </label>
+
+        <label class="field">
+          <span>Tags <small>(comma-separated)</small></span>
+          <input id="fTags" type="text" placeholder="e.g. login, password-reset, vpn" autocomplete="off">
+        </label>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" id="btnFormCancel" class="btn btn-ghost">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Case</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ================= Detail view ================= -->
+    <section id="viewDetail" class="view" hidden>
+      <div class="view-head">
+        <button id="btnDetailBack" class="icon-btn" title="Back" aria-label="Back">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <h2 id="detailCaseNumber">Case</h2>
+        <span id="detailStatus" class="badge badge-open">Open</span>
+      </div>
+
+      <div class="scroll-area detail-scroll">
+        <div id="detailBody" class="detail-body"></div>
+
+        <div id="detailSimilar" class="similar-box" hidden>
+          <p class="similar-title">Similar past cases</p>
+          <div id="detailSimilarList"></div>
+        </div>
+      </div>
+
+      <div class="form-actions detail-actions">
+        <button id="btnDelete" class="btn btn-danger">Delete</button>
+        <button id="btnEdit" class="btn btn-primary">Edit</button>
+      </div>
+    </section>
+
+    <div id="toast" class="toast" hidden></div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
