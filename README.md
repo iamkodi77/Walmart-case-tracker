@@ -14,7 +14,9 @@ A Chrome / Edge (Manifest V3) browser extension for tracking support cases. Ever
 2. Turn on **Developer mode** (left)
 3. Click **Load unpacked** and select this folder
 
-Pin CaseTrack to the toolbar, then click the icon to open the popup.
+Pin CaseTrack to the toolbar, then click the icon. CaseTrack opens in its own window (460 × 680, resizable) instead of a small dropdown under the toolbar. Every click opens a new window, so you can keep several open side by side; a save in one window shows up in the others.
+
+If you already had the extension loaded, click **Reload** on its card in `chrome://extensions` / `edge://extensions` after updating the files.
 
 ## What it does
 
@@ -49,9 +51,10 @@ A JSON array of case objects (an object with a `cases` array also works). Only `
 | File | Purpose |
 | --- | --- |
 | `manifest.json` | Manifest V3 definition |
-| `popup.html` | Popup markup (list, form, detail views) |
+| `background.js` | Service worker: opens a new CaseTrack window on every toolbar-icon click |
+| `popup.html` | Window markup (list, form, detail views) |
 | `styles.css` | Dark theme |
-| `popup.js` | Storage, search, filters, similar-case detection, import/export |
+| `popup.js` | Storage, search, filters, similar-case detection, import/export, sync between windows |
 | `icons/` | 16 / 48 / 128 px extension icons |
 | `tools/make_icons.py` | Regenerates the icons (needs Pillow): `python3 tools/make_icons.py` from the repo root |
 

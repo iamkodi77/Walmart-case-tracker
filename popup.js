@@ -1,7 +1,7 @@
 'use strict';
 
 /* =====================================================================
-   CaseTrack — support case tracker (Manifest V3 popup)
+   CaseTrack — support case tracker (Manifest V3 extension window)
    Data is stored locally with chrome.storage.local.
    ===================================================================== */
 
@@ -123,6 +123,39 @@ function normalizeCase(raw) {
     createdAt: Number(raw.createdAt) || now,
     updatedAt: Number(raw.updatedAt) || now,
   };
+}
+
+/* Order-independent snapshot used to tell our own saves from another window's. */
+function snapshot(list) {
+  return JSON.stringify(list.map((c) => [
+    c.id, c.caseNumber, c.status, c.issueDescription, c.externalArticle,
+    c.internalArticle, c.finalResolution, c.tags, c.createdAt, c.updatedAt,
+  ]));
+}
+
+/* Several CaseTrack windows can be open at once. When one of them saves,
+   the others pick up the change instead of overwriting it later. */
+function bindStorageSync() {
+  if (!chrome.storage.onChanged) return;
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area !== 'local' || !changes[STORAGE_KEY]) return;
+    const incoming = normalizeList(changes[STORAGE_KEY].newValue);
+    if (snapshot(incoming) === snapshot(state.cases)) return; // this window's own save
+    state.cases = incoming;
+    renderAll();
+    if (!els.viewDetail.hidden) {
+      if (state.cases.some((c) => c.id === state.viewingId)) {
+        openDetail(state.viewingId, state.detailFromForm);
+      } else {
+        showView('list');
+        toast('That case was deleted in another window');
+      }
+    } else if (!els.viewForm.hidden && state.editingId &&
+               !state.cases.some((c) => c.id === state.editingId)) {
+      showView('list');
+      toast('That case was deleted in another window');
+    }
+  });
 }
 
 /* ---------------- Similarity engine ---------------- */
@@ -569,6 +602,7 @@ function bindEvents() {
 /* ---------------- Init ---------------- */
 document.addEventListener('DOMContentLoaded', async () => {
   bindEvents();
+  bindStorageSync();
   await loadCases();
   renderAll();
 });
